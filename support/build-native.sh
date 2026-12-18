@@ -319,7 +319,9 @@ elif ((!clean)) && [[ -d "$deps_build" || -d "$app_build" ]]; then
     fail "unidentified existing build cache in $build_root; use --clean or a different --build-root"
 fi
 
-python3 support/verify-vendor.py
+"$compiler_path" -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror \
+    support/verify-vendor.cpp -o "$probe_dir/verify-vendor"
+"$probe_dir/verify-vendor" support/deps/vendor
 validate_directory "$build_root" "$build_owner" build
 if ((clean)); then
     rm -rf -- "$build_root"
