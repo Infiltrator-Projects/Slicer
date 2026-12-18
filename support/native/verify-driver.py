@@ -120,7 +120,16 @@ def main():
         write(repo / "support/version.inc", 'set(SLIC3R_VERSION "0.0.2")\n')
         write(repo / "support/VERSION", "0.0.2\n")
         write(repo / "support/deps/vendor/manifest.cmake", "# No external libraries in this compiler fixture.\n")
-        write(repo / "support/verify-vendor.py", "print('Compiler fixture has no external dependencies.')\n")
+        write(repo / "support/verify-vendor.cpp", r'''#include <fstream>
+#include <string>
+int main(int argc, char **argv) {
+    if (argc != 2 || std::string(argv[1]) != "support/deps/vendor") return 1;
+    std::ifstream manifest(std::string(argv[1]) + "/manifest.cmake");
+    std::string line;
+    return std::getline(manifest, line) &&
+           line == "# No external libraries in this compiler fixture." ? 0 : 1;
+}
+''')
         write(repo / "support/tests/data/default_fff.ini", "# Fixture configuration\n")
         write(repo / "support/tests/data/20mm_cube.obj", "# Fixture model\n")
         write(repo / "support/deps/CMakeLists.txt", "cmake_minimum_required(VERSION 3.13)\nproject(dependency_fixture NONE)\n")
